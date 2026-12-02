@@ -274,14 +274,24 @@ soilDF$SMcor <- ifelse(soilDF$site == "permafrost-free",
                        (1.23E-7*(soilDF$SM^2)) - (1.45E-4*soilDF$SM) +0.203)
 
 
-ggplot(soilDF, aes(date_day, Tm6, color=sitesensor) )+
-  geom_line()
 soilDF$date_day <- as.Date(soilDF$akD)
 soil_t_day <- soilDF |>
   group_by(date_day, site, location, sitesensor ) |>
   summarize(Tsoil = mean(Tm6))
 
 soil_all_app <- rbind(soil_sites_day, soil_t_day)
+
+soil_swc_day <- soilDF |>
+  group_by(date_day, site, location, sitesensor ) |>
+  summarize(SWC = mean(SMcor))
+
+swc_day <- soil_swc_day |>
+  group_by(date_day, site, location) |>
+  summarize(swc = mean(SWC),
+            n_swc = n())
+swc_day$month <- month(swc_day$date_day)
+ggplot(swc_day |> filter(month == 4 | month==5),  aes(date_day,swc, color=paste(site,location)) )+
+  geom_line()
 
 ggplot(soil_all_app, aes(date_day, Tsoil, color=sitesensor) )+
   geom_line()
@@ -573,7 +583,7 @@ sapHSite$lowerE <- sapHSite$sap_mm_h - sapHSite$se
 sapHSite$upperE <- sapHSite$sap_mm_h + sapHSite$se
 
 sapHSite$month <- month(sapHSite$date)
-
+sapNorth$month <- month(sapNorth$dayDate)
 sapDSensor <- sapNorth|>
   na.omit() |>
   group_by( doy, year, siteID, siteName,month, Genus,sensorID) %>%
@@ -663,6 +673,9 @@ El_micro <- left_join(El_micro2, dayVPD, by="date" ) |>
   filter(doy.x >= 151 & doy.x <= 244)
 
 
+
+ggplot(El_micro , aes(Ts,El_site, color=paste(site,Genus)))+
+  geom_point()
 
 ggplot(El_micro, aes(Ts,El_site, color=paste(site,Genus)))+
   geom_point()
@@ -799,8 +812,8 @@ dayseq <- seq(dl,du, by=0.5)
 dayseql <- seq(dl,du, by=1)
 
 wd <- 8
-hd <- 5
-png(paste0(dirSave, "/sapflow_soil_hour.png"), width=26, height=12, units="in", res=100)
+hd <- 6
+png(paste0(dirSave, "/sapflow_soil_hour.png"), width=26, height=15, units="in", res=100)
 layout(matrix(c(1,2,3,4,5,6),ncol=3, byrow=FALSE), width=lcm(rep(wd,3)*2.54),height=lcm(c(hd,hd)*2.54))
 
 
@@ -861,7 +874,7 @@ plotC<- soil_all_ave |>
 points(plotC$doy-1, plotC$Ts, type="l", col=colsSite[2], cex=cl, lwd=lwW)
 
 
-legend(94,22, c("Air temperature range (Max-Min)", "Precipitation", "Snow depth"), 
+legend(94,21, c("Air temperature range (Max-Min)", "Precipitation", "Snow depth"), 
        pch=c(15,15,NA),lwd=c(NA,NA,lw.t), col=c("#7F7F7F99","slategray2","black"), bty="n", cex=lgc)
 
 axis(1, xseq,rep("",length(xseq)), cex.axis=ca, lwd.ticks = lw.t )
