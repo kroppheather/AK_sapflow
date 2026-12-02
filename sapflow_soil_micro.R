@@ -1088,8 +1088,8 @@ dayseq <- seq(dl,du, by=0.5)
 dayseql <- seq(dl,du, by=1)
 
 wd <- 8
-hd <- 5
-png(paste0(dirSave, "/sapflow_fall_hour.png"), width=26, height=12, units="in", res=100)
+hd <- 6
+png(paste0(dirSave, "/sapflow_fall_hour.png"), width=26, height=14, units="in", res=100)
 layout(matrix(c(1,2,3,4,5,6),ncol=3, byrow=FALSE), width=lcm(rep(wd,3)*2.54),height=lcm(c(hd,hd)*2.54))
 
 
@@ -1235,21 +1235,11 @@ plot(c(0,1), c(0,1), xlim=c(dl,du), ylim=c(0,160),
      xlab = " ", ylab=" ")
 
 plot1 <- sapHSite |>
-  filter(year == 2026 & siteName == "Permafrost"& DD <258) |>
+  filter(year == 2026 & siteName == "Permafrost"& DD <283) |>
   arrange(DD)
 points(plot1$DD, plot1$sap_mm_h, col=colsSxStt[1], pch=19, type="b", cex=cl)
 arrows(plot1$DD, plot1$lowerE,plot1$DD, plot1$upperE, col=colsSxStt[1], code=0)
-plot2 <- sapHSite |>
-  filter(year == 2026 & siteName == "Bicycle bumps" & Genus == "Picea"& DD > 97)|>
-  arrange(DD)
-points(plot2$DD, plot2$sap_mm_h, col=colsSxStt[2], pch=19, type="b", cex=cl)
-arrows(plot2$DD, plot2$lowerE,plot2$DD, plot2$upperE, col=colsSxStt[2], code=0)
 
-plot3 <- sapHSite |>
-  filter(year == 2026 & siteName == "Bicycle bumps" & Genus == "Betula"& DD > 97)|>
-  arrange(DD)
-points(plot3$DD, plot3$sap_mm_h, col=colsSxStt[3], pch=19, type="b", cex=cl)
-arrows(plot3$DD, plot3$lowerE,plot3$DD, plot3$upperE, col=colsSxStt[3], code=0)
 axis(1, xseq,rep("",length(xseq)), cex.axis=ca, lwd.ticks = lw.t)
 mtext(at=xseq,lseq, side=1, line=llxa,cex=cma)
 axis(2, yseqJ, las=2, cex.axis=ca, lwd.ticks = lw.t)
